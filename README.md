@@ -108,7 +108,7 @@ Full per-IP table, country breakdown and username list: [`top-attackers.md`](top
 # Azure Cloud Shell (Bash)
 git clone https://github.com/GilbertUzege/azure-sentinel-honeypot-siem.git
 cd azure-sentinel-honeypot-siem
-bash scripts/deploy.sh        # then follow docs/LAB-GUIDE.md from Step 6
+bash scripts/deploy.sh        # then follow docs/LAB-GUIDE.md 
 bash scripts/cleanup.sh       # when finished
 ```
 
