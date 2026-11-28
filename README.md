@@ -2,7 +2,7 @@
 
 I deployed **Microsoft Sentinel** to monitor a deliberately exposed Windows honeypot VM in Azure. Over about 38 hours it recorded **43,864 real-world brute-force attempts from 85 IPs in 25 countries**. I enriched every attacker IP with geolocation, mapped the attacks on a live world map, and automated detection, incident enrichment and triage.
 
-![Attack map in Microsoft Sentinel](screenshots/08-attack-map.png)
+![Attack map in Microsoft Sentinel](08-attack-map.png)
 
 ## What I did
 - **Exposed a honeypot VM** (NSG open to all inbound traffic, host firewall disabled) and ingested Windows Security events (failed logons, Event ID 4625) into a **Log Analytics workspace**, using the **Azure Monitor Agent** and a **Data Collection Rule**.
