@@ -1,0 +1,38 @@
+{
+  "location": "__LOCATION__",
+  "kind": "Windows",
+  "properties": {
+    "description": "Honeypot: collect logon success/failure from the Security log",
+    "dataSources": {
+      "windowsEventLogs": [
+        {
+          "name": "securityLogons",
+          "streams": [
+            "Microsoft-SecurityEvent"
+          ],
+          "xPathQueries": [
+            "Security!*[System[(EventID=4624 or EventID=4625)]]"
+          ]
+        }
+      ]
+    },
+    "destinations": {
+      "logAnalytics": [
+        {
+          "name": "sentinelWorkspace",
+          "workspaceResourceId": "__WORKSPACE_ID__"
+        }
+      ]
+    },
+    "dataFlows": [
+      {
+        "streams": [
+          "Microsoft-SecurityEvent"
+        ],
+        "destinations": [
+          "sentinelWorkspace"
+        ]
+      }
+    ]
+  }
+}

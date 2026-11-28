@@ -1,0 +1,16 @@
+// 02 - Enrich attacker IPs with geolocation using the native KQL function
+// geo_info_from_ip_address() (MaxMind GeoLite2 data, no API key required).
+// Summarize first, then enrich: far cheaper than enriching every row.
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| summarize FailedAttempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by IpAddress
+| extend geo = geo_info_from_ip_address(IpAddress)
+| extend Country = tostring(geo.country),
+         State   = tostring(geo.state),
+         City    = tostring(geo.city),
+         Latitude  = toreal(geo.latitude),
+         Longitude = toreal(geo.longitude)
+| project-away geo
+| order by FailedAttempts desc

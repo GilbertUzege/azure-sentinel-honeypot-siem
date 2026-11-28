@@ -1,0 +1,8 @@
+# Never commit secrets or exported raw logs with your own IP
+*.env
+*.secret
+*credentials*
+exports/
+*.csv
+.DS_Store
+Thumbs.db

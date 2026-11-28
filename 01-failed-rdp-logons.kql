@@ -1,0 +1,8 @@
+// 01 - Raw failed logons against the honeypot (Event ID 4625)
+// LogonType 3 = network (NLA/RDP pre-auth), 10 = RemoteInteractive (RDP)
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| project TimeGenerated, Computer, Account, TargetUserName, IpAddress, LogonType, FailureReason = SubStatus
+| order by TimeGenerated desc

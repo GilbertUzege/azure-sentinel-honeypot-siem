@@ -1,0 +1,17 @@
+// 08 - Distributed brute force / password spray by /24 subnet
+// Finding from this lab: 69 of 85 attacker IPs made <10 attempts each, staying
+// UNDER the per-IP rule threshold. Several came from the same /24 networks
+// (e.g. 6 IPs in one US /24, 4 IPs in one Vietnamese /24), which suggests coordinated
+// infrastructure rotating IPs to evade per-IP rate limits. Aggregating by
+// subnet closes that gap.
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-" and ipv4_is_private(IpAddress) == false
+| extend Subnet = format_ipv4_mask(IpAddress, 24)
+| summarize FailedAttempts = count(), DistinctIPs = dcount(IpAddress), IPs = make_set(IpAddress, 20),
+            Accounts = make_set(TargetUserName, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+          by Subnet
+| where DistinctIPs >= 3
+| extend Country = tostring(geo_info_from_ip_address(tostring(IPs[0])).country)
+| order by DistinctIPs desc, FailedAttempts desc

@@ -1,0 +1,17 @@
+// 06 - Failed logons over time, top 5 source countries (render as timechart)
+let topCountries =
+    SecurityEvent
+    | where TimeGenerated > ago(24h) and EventID == 4625
+    | where isnotempty(IpAddress) and IpAddress != "-"
+    | summarize c = count() by IpAddress
+    | extend Country = tostring(geo_info_from_ip_address(IpAddress).country)
+    | summarize c = sum(c) by Country
+    | top 5 by c
+    | project Country;
+SecurityEvent
+| where TimeGenerated > ago(24h) and EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| extend Country = tostring(geo_info_from_ip_address(IpAddress).country)
+| where Country in (topCountries)
+| summarize FailedAttempts = count() by bin(TimeGenerated, 30m), Country
+| render timechart

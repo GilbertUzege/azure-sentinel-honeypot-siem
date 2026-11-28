@@ -1,0 +1,9 @@
+// 05 - Which usernames are attackers guessing? (dictionary / password-spray insight)
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| extend User = tolower(TargetUserName)
+| summarize Attempts = count(), SourceIPs = dcount(IpAddress) by User
+| order by Attempts desc
+| take 25

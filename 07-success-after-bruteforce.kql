@@ -1,0 +1,17 @@
+// 07 - HIGH SEVERITY HUNT: successful logon (4624) from an IP that previously
+// brute-forced the host (>= 10 failures). Maps to MITRE T1110 -> T1078.
+let lookback = 24h;
+let threshold = 10;
+let bruteForcers =
+    SecurityEvent
+    | where TimeGenerated > ago(lookback) and EventID == 4625
+    | where isnotempty(IpAddress) and IpAddress != "-"
+    | summarize Failures = count(), LastFailure = max(TimeGenerated) by IpAddress, Computer
+    | where Failures >= threshold;
+SecurityEvent
+| where TimeGenerated > ago(lookback) and EventID == 4624
+| where LogonType in (3, 10)
+| join kind=inner bruteForcers on IpAddress, Computer
+| where TimeGenerated > LastFailure
+| extend Country = tostring(geo_info_from_ip_address(IpAddress).country)
+| project TimeGenerated, Computer, TargetUserName, IpAddress, Country, Failures, LastFailure

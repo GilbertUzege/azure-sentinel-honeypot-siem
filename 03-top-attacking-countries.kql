@@ -1,0 +1,10 @@
+// 03 - Attack volume by country (use "Chart > Pie" or "Bar" in Logs)
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| summarize FailedAttempts = count() by IpAddress
+| extend Country = tostring(geo_info_from_ip_address(IpAddress).country)
+| summarize FailedAttempts = sum(FailedAttempts), UniqueIPs = dcount(IpAddress) by Country
+| order by FailedAttempts desc
+| take 15

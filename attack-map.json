@@ -1,0 +1,163 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Honeypot Attack Map\nLive failed-logon (Event 4625) activity against the exposed honeypot VM, enriched with `geo_info_from_ip_address()`."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "ws",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "isRequired": true,
+            "query": "where type =~ 'microsoft.operationalinsights/workspaces' | project id",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ]
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources",
+            "value": "value::1"
+          },
+          {
+            "id": "tr",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 604800000
+                }
+              ]
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "params"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityEvent\n| where EventID == 4625\n| where isnotempty(IpAddress) and IpAddress != \"-\"\n| summarize FailedAttempts = count() by IpAddress\n| extend geo = geo_info_from_ip_address(IpAddress)\n| extend Country = tostring(geo.country), City = tostring(geo.city),\n         Latitude = toreal(geo.latitude), Longitude = toreal(geo.longitude)\n| where isnotempty(Latitude) and isnotempty(Longitude)\n| extend City = iff(isempty(City), Country, City)\n| summarize FailedAttempts = sum(FailedAttempts), UniqueIPs = dcount(IpAddress) by Country, City, Latitude, Longitude",
+        "size": 0,
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "map",
+        "title": "Failed logons by origin",
+        "mapSettings": {
+          "locInfo": "LatLong",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "sizeSettings": "FailedAttempts",
+          "sizeAggregation": "Sum",
+          "labelSettings": "City",
+          "legendMetric": "FailedAttempts",
+          "legendAggregation": "Sum",
+          "itemColorSettings": {
+            "nodeColorField": "FailedAttempts",
+            "colorAggregation": "Sum",
+            "type": "heatmap",
+            "heatmapPalette": "greenRed"
+          }
+        }
+      },
+      "name": "Failed logons by origin"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityEvent\n| where EventID == 4625\n| where isnotempty(IpAddress) and IpAddress != \"-\"\n| summarize FailedAttempts = count() by IpAddress\n| extend Country = tostring(geo_info_from_ip_address(IpAddress).country)\n| summarize FailedAttempts = sum(FailedAttempts), UniqueIPs = dcount(IpAddress) by Country\n| order by FailedAttempts desc\n| take 15",
+        "size": 0,
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "barchart",
+        "title": "Top attacking countries"
+      },
+      "name": "Top attacking countries",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityEvent\n| where EventID == 4625\n| where isnotempty(IpAddress) and IpAddress != \"-\"\n| extend User = tolower(TargetUserName)\n| summarize Attempts = count(), SourceIPs = dcount(IpAddress) by User\n| order by Attempts desc\n| take 25",
+        "size": 0,
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "title": "Most-guessed usernames"
+      },
+      "name": "Most-guessed usernames",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityEvent\n| where EventID == 4625\n| where isnotempty(IpAddress) and IpAddress != \"-\"\n| summarize FailedAttempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by IpAddress\n| extend geo = geo_info_from_ip_address(IpAddress)\n| extend Country = tostring(geo.country),\n         State   = tostring(geo.state),\n         City    = tostring(geo.city),\n         Latitude  = toreal(geo.latitude),\n         Longitude = toreal(geo.longitude)\n| project-away geo\n| order by FailedAttempts desc\n| take 25",
+        "size": 0,
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "title": "Top attacker IPs"
+      },
+      "name": "Top attacker IPs"
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

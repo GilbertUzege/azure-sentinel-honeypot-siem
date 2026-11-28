@@ -1,0 +1,14 @@
+// 04 - World map dataset (used by workbooks/attack-map.json)
+// In a workbook: Visualization = Map, Location info = Latitude/Longitude,
+// Size by = FailedAttempts, Label = City
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4625
+| where isnotempty(IpAddress) and IpAddress != "-"
+| summarize FailedAttempts = count() by IpAddress
+| extend geo = geo_info_from_ip_address(IpAddress)
+| extend Country = tostring(geo.country), City = tostring(geo.city),
+         Latitude = toreal(geo.latitude), Longitude = toreal(geo.longitude)
+| where isnotempty(Latitude) and isnotempty(Longitude)
+| extend City = iff(isempty(City), Country, City)
+| summarize FailedAttempts = sum(FailedAttempts), UniqueIPs = dcount(IpAddress) by Country, City, Latitude, Longitude
