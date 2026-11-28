@@ -48,7 +48,7 @@ flowchart LR
 
 ![Attacks by country](attacks-by-country.png)
 
-Full per-IP table, country breakdown and username list: [`results/top-attackers.md`](top-attackers.md)
+Full per-IP table, country breakdown and username list: [`top-attackers.md`](top-attackers.md)
 
 ## Key findings
 1. **Discovered almost immediately.** The first failed logon arrived about an hour after log collection started. Over the whole window it averaged more than 1,100 attempts per hour. Internet-wide scanners continuously sweep cloud IP ranges for open RDP and SMB.
