@@ -57,7 +57,7 @@ Full per-IP table, country breakdown and username list: [`top-attackers.md`](top
    - **Blitz:** Kazakhstan `185.136.15.6` sent 11,855 attempts in **62 seconds**, and Russia `77.91.71.9` sent 2,917 in **15 seconds**. That's fully automated tooling at about 190 attempts/second.
    - **Sustained:** Indonesia `182.253.168.82` sent 15,802 attempts over about 5.6 hours.
    - **Low and slow:** Brazil and the UAE kept going for the **entire 26-hour window** at about 3 attempts per minute, which stays under simple rate limits.
-4. **Distributed spraying evades per-IP thresholds (detection gap found).** Several low-volume IPs came from the **same /24 networks**: 6 IPs in one US /24 and 4 IPs in one Vietnamese /24. Each IP stayed under my rule's threshold of 10 per hour. I wrote [`kql/08-subnet-spray-detection.kql`](kql/08-subnet-spray-detection.kql) to aggregate by subnet and close that gap.
+4. **Distributed spraying evades per-IP thresholds (detection gap found).** Several low-volume IPs came from the **same /24 networks**: 6 IPs in one US /24 and 4 IPs in one Vietnamese /24. Each IP stayed under my rule's threshold of 10 per hour. I wrote [`08-subnet-spray-detection.kql`](08-subnet-spray-detection.kql) to aggregate by subnet and close that gap.
 5. **Dictionary attacks against defaults.** `administrator` was tried by **78 of 85 IPs**. Other wordlist entries:
    - common names: `user`, `admin`, `defaultaccount`, `guest`
    - device and vendor names: `hp`, `pc`
