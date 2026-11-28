@@ -46,9 +46,9 @@ flowchart LR
 | Incidents auto-enriched by the playbook | 5 runs succeeded |
 | **Successful logons by attackers** | **0** |
 
-![Attacks by country](screenshots/attacks-by-country.png)
+![Attacks by country](attacks-by-country.png)
 
-Full per-IP table, country breakdown and username list: [`results/top-attackers.md`](results/top-attackers.md)
+Full per-IP table, country breakdown and username list: [`results/top-attackers.md`](top-attackers.md)
 
 ## Key findings
 1. **Discovered almost immediately.** The first failed logon arrived about an hour after log collection started. Over the whole window it averaged more than 1,100 attempts per hour. Internet-wide scanners continuously sweep cloud IP ranges for open RDP and SMB.
@@ -78,8 +78,8 @@ Full per-IP table, country breakdown and username list: [`results/top-attackers.
 
 | | |
 |---|---|
-| ![](screenshots/13-incident.png) Incident with grouped alerts and graph | ![](screenshots/13b-playbook-comment.png) Automated playbook enrichment |
-| ![](screenshots/14-ip-investigation.png) KQL pivot on the attacker IP | ![](screenshots/16-incident-closed.png) Triage note and closure |
+| ![](13-incident.png) Incident with grouped alerts and graph | ![](13b-playbook-comment.png) Automated playbook enrichment |
+| ![](14-ip-investigation.png) KQL pivot on the attacker IP | ![](16-incident-closed.png) Triage note and closure |
 
 ## Real-world problems I solved
 - **Free-trial region restrictions:** VM sizes in Switzerland North returned `NotAvailableForSubscription`. I deployed the VM in Sweden Central and kept the workspace in Switzerland North. The agent ships logs across regions without issue.
@@ -115,20 +115,20 @@ bash scripts/cleanup.sh       # when finished
 ## Build screenshots
 | Step | Screenshot |
 |---|---|
-| Sentinel enabled | ![](screenshots/01-sentinel-enabled.png) |
-| NSG open to all inbound | ![](screenshots/02-nsg-open.png) |
-| Windows Firewall disabled | ![](screenshots/03-firewall-off.png) |
-| Data connector + DCR (AMA) | ![](screenshots/04-data-connector.png) |
-| First query: failed logons | ![](screenshots/05-raw-events.png) |
-| Geo-enriched attacker IPs | ![](screenshots/06-geo-enriched.png) |
-| Most-guessed usernames | ![](screenshots/07-usernames.png) |
-| Analytics rule | ![](screenshots/09-analytics-rules.png) |
-| Playbook (Logic App) | ![](screenshots/10-playbook-designer.png) |
-| Least-privilege role assignments | ![](screenshots/10b-playbook-permissions.png) |
-| Automation rule | ![](screenshots/11-automation-rule.png) |
-| Playbook run history | ![](screenshots/12-playbook-runs.png) |
-| Playbook error investigation | ![](screenshots/12c-playbook-error.png) |
-| Compromise check: no successful logons | ![](screenshots/15-no-compromise.png) |
+| Sentinel enabled | ![](01-sentinel-enabled.png) |
+| NSG open to all inbound | ![](02-nsg-open.png) |
+| Windows Firewall disabled | ![](03-firewall-off.png) |
+| Data connector + DCR (AMA) | ![](04-data-connector.png) |
+| First query: failed logons | ![](05-raw-events.png) |
+| Geo-enriched attacker IPs | ![](06-geo-enriched.png) |
+| Most-guessed usernames | ![](07-usernames.png) |
+| Analytics rule | ![](09-analytics-rules.png) |
+| Playbook (Logic App) | ![](10-playbook-designer.png) |
+| Least-privilege role assignments | ![](10b-playbook-permissions.png) |
+| Automation rule | ![](11-automation-rule.png) |
+| Playbook run history | ![](12-playbook-runs.png) |
+| Playbook error investigation | ![](12c-playbook-error.png) |
+| Compromise check: no successful logons | ![](15-no-compromise.png) |
 
 ## What I learned
 - **Modern data onboarding:** Azure Monitor Agent with Data Collection Rules instead of the retired Log Analytics agent (MMA).
