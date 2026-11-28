@@ -32,7 +32,7 @@ flowchart LR
 ## Results
 *Observation window: 26 Nov 2026 01:49 to 27 Nov 2026 15:53 CET (≈38 hours)*
 
-![Attack origins](screenshots/attack-origins-map.png)
+![Attack origins](attack-origins-map.png)
 
 | Metric | Value |
 |---|---|
