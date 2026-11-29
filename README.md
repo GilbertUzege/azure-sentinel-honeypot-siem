@@ -2,7 +2,7 @@
 
 I deployed **Microsoft Sentinel** to monitor a deliberately exposed Windows honeypot VM in Azure. Over about 38 hours it recorded **43,864 real-world brute-force attempts from 85 IPs in 25 countries**. I enriched every attacker IP with geolocation, mapped the attacks on a live world map, and automated detection, incident enrichment and triage.
 
-![Attack map in Microsoft Sentinel](08-attack-map.png)
+![Attack map in Microsoft Sentinel](screenshots/08-attack-map.png)
 
 ## What I did
 - **Exposed a honeypot VM** (NSG open to all inbound traffic, host firewall disabled) and ingested Windows Security events (failed logons, Event ID 4625) into a **Log Analytics workspace**, using the **Azure Monitor Agent** and a **Data Collection Rule**.
@@ -32,7 +32,7 @@ flowchart LR
 ## Results
 *Observation window: 26 Nov 2026 01:49 to 27 Nov 2026 15:53 CET (≈38 hours)*
 
-![Attack origins](attack-origins-map.png)
+![Attack origins](screenshots/attack-origins-map.png)
 
 | Metric | Value |
 |---|---|
@@ -46,9 +46,9 @@ flowchart LR
 | Incidents auto-enriched by the playbook | 5 runs succeeded |
 | **Successful logons by attackers** | **0** |
 
-![Attacks by country](attacks-by-country.png)
+![Attacks by country](screenshots/attacks-by-country.png)
 
-Full per-IP table, country breakdown and username list: [`top-attackers.md`](top-attackers.md)
+Full per-IP table, country breakdown and username list: [`results/top-attackers.md`](results/top-attackers.md)
 
 ## Key findings
 1. **Discovered almost immediately.** The first failed logon arrived about an hour after log collection started. Over the whole window it averaged more than 1,100 attempts per hour. Internet-wide scanners continuously sweep cloud IP ranges for open RDP and SMB.
@@ -57,7 +57,7 @@ Full per-IP table, country breakdown and username list: [`top-attackers.md`](top
    - **Blitz:** Kazakhstan `185.136.15.6` sent 11,855 attempts in **62 seconds**, and Russia `77.91.71.9` sent 2,917 in **15 seconds**. That's fully automated tooling at about 190 attempts/second.
    - **Sustained:** Indonesia `182.253.168.82` sent 15,802 attempts over about 5.6 hours.
    - **Low and slow:** Brazil and the UAE kept going for the **entire 26-hour window** at about 3 attempts per minute, which stays under simple rate limits.
-4. **Distributed spraying evades per-IP thresholds (detection gap found).** Several low-volume IPs came from the **same /24 networks**: 6 IPs in one US /24 and 4 IPs in one Vietnamese /24. Each IP stayed under my rule's threshold of 10 per hour. I wrote [`08-subnet-spray-detection.kql`](08-subnet-spray-detection.kql) to aggregate by subnet and close that gap.
+4. **Distributed spraying evades per-IP thresholds (detection gap found).** Several low-volume IPs came from the **same /24 networks**: 6 IPs in one US /24 and 4 IPs in one Vietnamese /24. Each IP stayed under my rule's threshold of 10 per hour. I wrote [`kql/08-subnet-spray-detection.kql`](kql/08-subnet-spray-detection.kql) to aggregate by subnet and close that gap.
 5. **Dictionary attacks against defaults.** `administrator` was tried by **78 of 85 IPs**. Other wordlist entries:
    - common names: `user`, `admin`, `defaultaccount`, `guest`
    - device and vendor names: `hp`, `pc`
@@ -78,8 +78,8 @@ Full per-IP table, country breakdown and username list: [`top-attackers.md`](top
 
 | | |
 |---|---|
-| ![](13-incident.png) Incident with grouped alerts and graph | ![](13b-playbook-comment.png) Automated playbook enrichment |
-| ![](14-ip-investigation.png) KQL pivot on the attacker IP | ![](16-incident-closed.png) Triage note and closure |
+| ![](screenshots/13-incident.png) Incident with grouped alerts and graph | ![](screenshots/13b-playbook-comment.png) Automated playbook enrichment |
+| ![](screenshots/14-ip-investigation.png) KQL pivot on the attacker IP | ![](screenshots/16-incident-closed.png) Triage note and closure |
 
 ## Real-world problems I solved
 - **Free-trial region restrictions:** VM sizes in Switzerland North returned `NotAvailableForSubscription`. I deployed the VM in Sweden Central and kept the workspace in Switzerland North. The agent ships logs across regions without issue.
@@ -108,27 +108,27 @@ Full per-IP table, country breakdown and username list: [`top-attackers.md`](top
 # Azure Cloud Shell (Bash)
 git clone https://github.com/GilbertUzege/azure-sentinel-honeypot-siem.git
 cd azure-sentinel-honeypot-siem
-bash scripts/deploy.sh        # then follow docs/LAB-GUIDE.md 
+bash scripts/deploy.sh        # then follow docs/LAB-GUIDE.md from Step 6
 bash scripts/cleanup.sh       # when finished
 ```
 
 ## Build screenshots
 | Step | Screenshot |
 |---|---|
-| Sentinel enabled | ![](01-sentinel-enabled.png) |
-| NSG open to all inbound | ![](02-nsg-open.png) |
-| Windows Firewall disabled | ![](03-firewall-off.png) |
-| Data connector + DCR (AMA) | ![](04-data-connector.png) |
-| First query: failed logons | ![](05-raw-events.png) |
-| Geo-enriched attacker IPs | ![](06-geo-enriched.png) |
-| Most-guessed usernames | ![](07-usernames.png) |
-| Analytics rule | ![](09-analytics-rules.png) |
-| Playbook (Logic App) | ![](10-playbook-designer.png) |
-| Least-privilege role assignments | ![](10b-playbook-permissions.png) |
-| Automation rule | ![](11-automation-rule.png) |
-| Playbook run history | ![](12-playbook-runs.png) |
-| Playbook error investigation | ![](12c-playbook-error.png) |
-| Compromise check: no successful logons | ![](15-no-compromise.png) |
+| Sentinel enabled | ![](screenshots/01-sentinel-enabled.png) |
+| NSG open to all inbound | ![](screenshots/02-nsg-open.png) |
+| Windows Firewall disabled | ![](screenshots/03-firewall-off.png) |
+| Data connector + DCR (AMA) | ![](screenshots/04-data-connector.png) |
+| First query: failed logons | ![](screenshots/05-raw-events.png) |
+| Geo-enriched attacker IPs | ![](screenshots/06-geo-enriched.png) |
+| Most-guessed usernames | ![](screenshots/07-usernames.png) |
+| Analytics rule | ![](screenshots/09-analytics-rules.png) |
+| Playbook (Logic App) | ![](screenshots/10-playbook-designer.png) |
+| Least-privilege role assignments | ![](screenshots/10b-playbook-permissions.png) |
+| Automation rule | ![](screenshots/11-automation-rule.png) |
+| Playbook run history | ![](screenshots/12-playbook-runs.png) |
+| Playbook error investigation | ![](screenshots/12c-playbook-error.png) |
+| Compromise check: no successful logons | ![](screenshots/15-no-compromise.png) |
 
 ## What I learned
 - **Modern data onboarding:** Azure Monitor Agent with Data Collection Rules instead of the retired Log Analytics agent (MMA).
